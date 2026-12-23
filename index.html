@@ -245,7 +245,8 @@
 
     .proj-carousels {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(var(--cols, 3), 1fr);
+      align-items: start;
       gap: 1.5rem;
     }
 
@@ -262,13 +263,38 @@
       position: relative;
       border-radius: 15px;
     }
-    .proj-img-wrap img {
-      width: 100%;
-      display: block;
-      object-fit: cover;
-      transition: transform 0.7s cubic-bezier(0.16,1,0.3,1);
+    /* Carrossel: rolagem nativa com snap (arrasta no celular, setas no desktop) */
+    .track {
+      display: flex;
+      height: 100%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
     }
-    .proj-item:hover .proj-img-wrap img { transform: scale(1.03); }
+    .track::-webkit-scrollbar { display: none; }
+    .track > * {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      scroll-snap-align: start;
+      background: #111;
+    }
+    .track img { cursor: zoom-in; }
+    .slide-count {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 10;
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      color: #fff;
+      background: rgba(10,10,10,0.55);
+      border-radius: 999px;
+      padding: 0.25rem 0.65rem;
+      pointer-events: none;
+    }
 
 
     .proj-info {
@@ -341,11 +367,35 @@
 
 
 
-    .cazetv-grid {
+    .proj-carousels.narrow {
       grid-template-columns: repeat(2, 1fr);
       max-width: 66%;
       margin: 0 auto;
     }
+    [hidden] { display: none !important; }
+
+    /* Filtros por categoria */
+    .work-label { flex-wrap: wrap; gap: 1rem; }
+    .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .filter, .more {
+      font: inherit;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.55rem 1.15rem;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .filter:hover, .more { border-color: var(--ink); }
+    .filter.active, .more:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .more { display: block; margin: 2.5rem auto 0; padding: 0.9rem 1.8rem; }
+    /* "Ver menos" acompanha a rolagem enquanto a lista do cliente está aberta */
+    .proj-client.open .more { position: sticky; bottom: 1.5rem; z-index: 20; box-shadow: 0 6px 24px rgba(0,0,0,0.12); }
+    .proj-client.open .more:not(:hover) { background: var(--bg); }
 
     /* ── SOBRE ── */
     .about {
@@ -475,7 +525,9 @@
       .nav-links { display: none; }
       .logo-word { font-size: clamp(3.5rem, 18vw, 6rem); }
       .proj-carousels { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
-      .proj-carousels .proj-item:last-child:nth-child(odd) { grid-column: 1 / -1; max-width: 50%; margin: 0 auto; }
+      .proj-carousels.narrow { max-width: 100%; }
+      .slide-count { top: 8px; right: 8px; font-size: 0.6rem; padding: 0.15rem 0.5rem; }
+      .more { font-size: 0.62rem; padding: 0.8rem 1.2rem; }
     }
     @media (prefers-reduced-motion: reduce) {
       * { animation: none !important; transition: none !important; }
@@ -514,19 +566,6 @@
     .proj-item:hover {
       transform: translateY(-4px);
     }
-
-    /* Troca de slide — movimento contínuo sem fundo exposto */
-    .proj-img-wrap { overflow: hidden; position: relative; aspect-ratio: 4/5; }
-    .proj-img-wrap.square { aspect-ratio: 1/1; }
-    .proj-img-wrap img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
-    .proj-img-wrap img.slide-out-left  { animation: slideOutLeft  0.4s cubic-bezier(0.4,0,0.2,1) forwards; }
-    .proj-img-wrap img.slide-out-right { animation: slideOutRight 0.4s cubic-bezier(0.4,0,0.2,1) forwards; }
-    .proj-img-wrap img.slide-in-left   { animation: slideInLeft   0.4s cubic-bezier(0.4,0,0.2,1) forwards; }
-    .proj-img-wrap img.slide-in-right  { animation: slideInRight  0.4s cubic-bezier(0.4,0,0.2,1) forwards; }
-    @keyframes slideOutLeft  { from { transform: translateX(0);     } to { transform: translateX(-100%); } }
-    @keyframes slideOutRight { from { transform: translateX(0);     } to { transform: translateX(100%);  } }
-    @keyframes slideInLeft   { from { transform: translateX(100%);  } to { transform: translateX(0);     } }
-    @keyframes slideInRight  { from { transform: translateX(-100%); } to { transform: translateX(0);     } }
 
     /* Botões de nav — aparecem no hover do card */
     .proj-nav-btn {
@@ -705,7 +744,7 @@
   <!-- INTRO — arco + apresentação -->
   <section class="intro reveal" id="sobre">
     <div class="arch-frame">
-      <img src="foto.jpg" alt="Caio Machado" />
+      <img src="assets/foto.webp" alt="Caio Machado" />
     </div>
 
     <div class="intro-right">
@@ -741,147 +780,11 @@
 
   <!-- WORK -->
   <section class="work-section" id="work">
-
-
-    <!-- LOOKE -->
-    <div class="proj-client reveal">
-      <div class="proj-client-header">
-        <p class="proj-client-name">Looke</p>
-        <div class="proj-client-meta">
-          <p class="proj-client-tag">Social Media · Streaming</p>
-          <p>2025 — atualmente</p>
-        </div>
-      </div>
-      <div class="proj-carousels">
-
-        <div class="proj-item" id="cover-0-wrap">
-          <div class="proj-img-wrap" data-gallery='["looke-1a.jpg","looke-1b.jpg","looke-1c.jpg","looke-1d.jpg","looke-1e.jpg","looke-1f.jpg"]' id="cover-0">
-            <img id="cover-img-0" src="looke-1a.jpg" alt="Looke — Cópia de Segurança" />
-            <button class="proj-nav-btn prev hidden" id="cover-prev-0" onclick="event.stopPropagation(); coverStep(0,-1)" aria-label="Slide anterior"><svg viewBox="0 0 16 16"><path d="M13 8H3M7 4L3 8l4 4"/></svg></button>
-            <button class="proj-nav-btn next" id="cover-next-0" onclick="event.stopPropagation(); coverStep(0,1)" aria-label="Próximo slide"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-          </div>
-        </div>
-
-        <div class="proj-item" id="cover-1-wrap">
-          <div class="proj-img-wrap" data-gallery='["looke-2a.jpg","looke-2b.jpg","looke-2c.jpg","looke-2d.jpg","looke-2e.jpg","looke-2f.jpg","looke-2g.jpg"]' id="cover-1">
-            <img id="cover-img-1" src="looke-2a.jpg" alt="Looke — A Tacada" />
-            <button class="proj-nav-btn prev hidden" id="cover-prev-1" onclick="event.stopPropagation(); coverStep(1,-1)" aria-label="Slide anterior"><svg viewBox="0 0 16 16"><path d="M13 8H3M7 4L3 8l4 4"/></svg></button>
-            <button class="proj-nav-btn next" id="cover-next-1" onclick="event.stopPropagation(); coverStep(1,1)" aria-label="Próximo slide"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-          </div>
-        </div>
-
-        <div class="proj-item" id="cover-2-wrap">
-          <div class="proj-img-wrap" data-gallery='["looke-3a.png","looke-3b.png","looke-3c.png","looke-3d.png","looke-3e.png","looke-3f.png","looke-3g.png"]' id="cover-2">
-            <img id="cover-img-2" src="looke-3a.png" alt="Looke — Trapaceando em Latim" />
-            <button class="proj-nav-btn prev hidden" id="cover-prev-2" onclick="event.stopPropagation(); coverStep(2,-1)" aria-label="Slide anterior"><svg viewBox="0 0 16 16"><path d="M13 8H3M7 4L3 8l4 4"/></svg></button>
-            <button class="proj-nav-btn next" id="cover-next-2" onclick="event.stopPropagation(); coverStep(2,1)" aria-label="Próximo slide"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-          </div>
-        </div>
-
-      </div>
+    <div class="work-label">
+      <span class="section-label">Trabalhos</span>
+      <div class="filters" id="filters"></div>
     </div>
-
-    <!-- CAZÉ TV -->
-    <div class="proj-client reveal">
-      <div class="proj-client-header">
-        <p class="proj-client-name">Cazé TV</p>
-        <div class="proj-client-meta">
-          <p class="proj-client-tag">Social Media · Streaming</p>
-          <p>2025 — Freelancer</p>
-        </div>
-      </div>
-      <div class="proj-carousels cazetv-grid">
-
-        <div class="proj-item">
-          <div class="proj-img-wrap">
-            <img src="vascoxflamengocztv.png" alt="Cazé TV — Flamengo x Vasco" />
-          </div>
-        </div>
-
-        <div class="proj-item">
-          <div class="proj-img-wrap">
-            <img src="fiorentinacztv.png" alt="Cazé TV — Fiorentina Campeões" />
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- CICATRICURE -->
-    <div class="proj-client reveal">
-      <div class="proj-client-header">
-        <p class="proj-client-name">Cicatricure</p>
-        <div class="proj-client-meta">
-          <p class="proj-client-tag">Social Media · Skincare</p>
-          <p>2024 — 2025</p>
-        </div>
-      </div>
-      <div class="proj-carousels">
-
-        <div class="proj-item" id="cover-3-wrap">
-          <div class="proj-img-wrap square" data-gallery='["cicatricure-1a.jpg","cicatricure-1b.jpg","cicatricure-1c.jpg","cicatricure-1d.jpg"]' id="cover-3">
-            <img id="cover-img-3" src="cicatricure-1a.jpg" alt="Cicatricure — Gel para Cicatrizes e Estrias" />
-            <button class="proj-nav-btn prev hidden" id="cover-prev-3" onclick="event.stopPropagation(); coverStep(3,-1)" aria-label="Slide anterior"><svg viewBox="0 0 16 16"><path d="M13 8H3M7 4L3 8l4 4"/></svg></button>
-            <button class="proj-nav-btn next" id="cover-next-3" onclick="event.stopPropagation(); coverStep(3,1)" aria-label="Próximo slide"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-          </div>
-        </div>
-
-        <div class="proj-item" id="cover-4-wrap">
-          <div class="proj-img-wrap square" data-gallery='["cicatricure-2a.jpg","cicatricure-2b.jpg","cicatricure-2c.jpg","cicatricure-2d.jpg"]' id="cover-4">
-            <img id="cover-img-4" src="cicatricure-2a.jpg" alt="Cicatricure carrossel 2" />
-            <button class="proj-nav-btn prev hidden" id="cover-prev-4" onclick="event.stopPropagation(); coverStep(4,-1)" aria-label="Slide anterior"><svg viewBox="0 0 16 16"><path d="M13 8H3M7 4L3 8l4 4"/></svg></button>
-            <button class="proj-nav-btn next" id="cover-next-4" onclick="event.stopPropagation(); coverStep(4,1)" aria-label="Próximo slide"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-          </div>
-        </div>
-
-        <div class="proj-item" id="cover-5-wrap">
-          <div class="proj-img-wrap square" data-gallery='["cicatricure-3a.jpg","cicatricure-3b.jpg","cicatricure-3c.jpg","cicatricure-3d.jpg"]' id="cover-5">
-            <img id="cover-img-5" src="cicatricure-3a.jpg" alt="Cicatricure carrossel 3" />
-            <button class="proj-nav-btn prev hidden" id="cover-prev-5" onclick="event.stopPropagation(); coverStep(5,-1)" aria-label="Slide anterior"><svg viewBox="0 0 16 16"><path d="M13 8H3M7 4L3 8l4 4"/></svg></button>
-            <button class="proj-nav-btn next" id="cover-next-5" onclick="event.stopPropagation(); coverStep(5,1)" aria-label="Próximo slide"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- TÍO NACHO -->
-    <div class="proj-client reveal">
-      <div class="proj-client-header">
-        <p class="proj-client-name">Tío Nacho</p>
-        <div class="proj-client-meta">
-          <p class="proj-client-tag">Social Media · Haircare</p>
-          <p>2022 — 2023</p>
-        </div>
-      </div>
-      <div class="proj-carousels">
-
-        <!-- Tío Nacho — carrossel 1 (3 slides com botões) -->
-        <div class="proj-item" id="cover-6-wrap">
-          <div class="proj-img-wrap square" data-gallery='["tionacho-1a.jpg","tionacho-1b.jpg","tionacho-1c.jpg"]' id="cover-6">
-            <img id="cover-img-6" src="tionacho-1a.jpg" alt="Tío Nacho carrossel 1" />
-            <button class="proj-nav-btn prev hidden" id="cover-prev-6" onclick="event.stopPropagation(); coverStep(6,-1)" aria-label="Slide anterior"><svg viewBox="0 0 16 16"><path d="M13 8H3M7 4L3 8l4 4"/></svg></button>
-            <button class="proj-nav-btn next" id="cover-next-6" onclick="event.stopPropagation(); coverStep(6,1)" aria-label="Próximo slide"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-          </div>
-        </div>
-
-        <!-- Tío Nacho — imagem estática 2 -->
-        <div class="proj-item">
-          <div class="proj-img-wrap square">
-            <img src="tionacho2a.jpg" alt="Tío Nacho Anti-idade" />
-          </div>
-        </div>
-
-        <!-- Tío Nacho — imagem estática 3 -->
-        <div class="proj-item">
-          <div class="proj-img-wrap square">
-            <img src="tionacho3a.jpg" alt="Tío Nacho Clareador" />
-          </div>
-        </div>
-
-      </div>
-    </div>
-
+    <div id="work-list"></div>
   </section>
 
   <!-- SOBRE -->
@@ -928,7 +831,127 @@
     <a href="#" class="footer-back">Topo ↑</a>
   </footer>
 
+  <!-- LIGHTBOX -->
+  <div class="lb-overlay" id="lbOverlay" role="dialog" aria-modal="true" aria-label="Visualizador de imagens">
+    <div class="lb-inner">
+      <button class="lb-close" onclick="closeLightbox()" aria-label="Fechar">Fechar ×</button>
+      <button class="lb-arrow prev" id="lbPrev" onclick="lbStep(-1)" aria-label="Anterior">&#8592;</button>
+      <img class="lb-img" id="lbImg" src="" alt="" />
+      <video class="lb-img" id="lbVid" controls playsinline hidden></video>
+      <button class="lb-arrow next" id="lbNext" onclick="lbStep(1)" aria-label="Próximo">&#8594;</button>
+      <div class="lb-dots" id="lbDots"></div>
+    </div>
+  </div>
+
+  <!-- Projetos: para adicionar/editar, mexa só em projetos.js -->
+  <script src="projetos.js"></script>
   <script>
+    /* ── Render dos projetos a partir de projetos.js ── */
+    const CATS = { social: 'Social Media', video: 'Vídeo', email: 'E-mail Marketing', ads: 'Ads', '3d': 'Personagem 3D' };
+    const ARROW = d => `<svg viewBox="0 0 16 16"><path d="${d}"/></svg>`;
+    const workList = document.getElementById('work-list');
+
+    const slideHTML = (p, s, i) => {
+      const src = p.dir + '/' + s;
+      return s.endsWith('.mp4')
+        ? `<video src="${src}" poster="${src.replace('.mp4', '.webp')}" preload="none" controls playsinline></video>`
+        : `<img src="${src}" alt="${p.title} — ${i + 1}" loading="lazy" data-i="${i}" />`;
+    };
+
+    workList.innerHTML = WORK.map(c => `
+      <div class="proj-client reveal" data-name="${c.name}">
+        <div class="proj-client-header">
+          <p class="proj-client-name">${c.name}</p>
+          <div class="proj-client-meta">
+            <p class="proj-client-tag">${c.tag}</p>
+            <p>${c.period}</p>
+          </div>
+        </div>
+        <div class="proj-carousels${c.narrow ? ' narrow' : ''}" style="--cols:${c.cols || 3}">
+          ${c.projects.map((p, pi) => `
+          <div class="proj-item" data-cats="${p.cats.join(' ')}" ${p.featured ? 'data-featured' : ''} data-p="${pi}">
+            <div class="proj-img-wrap" style="aspect-ratio:${c.ratio}">
+              <div class="track">${p.slides.map((s, i) => slideHTML(p, s, i)).join('')}</div>
+              ${p.slides.length > 1 ? `
+              <button class="proj-nav-btn prev hidden" aria-label="Slide anterior">${ARROW('M13 8H3M7 4L3 8l4 4')}</button>
+              <button class="proj-nav-btn next" aria-label="Próximo slide">${ARROW('M3 8h10M9 4l4 4-4 4')}</button>
+              <span class="slide-count">1 / ${p.slides.length}</span>` : ''}
+            </div>
+          </div>`).join('')}
+        </div>
+        ${c.projects.some(p => p.featured) ? '<button class="more"></button>' : ''}
+      </div>`).join('');
+
+    /* ── Filtros + "ver todos" ── */
+    let filter = 'all';
+    const used = [...new Set(WORK.flatMap(c => c.projects.flatMap(p => p.cats)))];
+    const filtersEl = document.getElementById('filters');
+    filtersEl.innerHTML = ['all', ...used].map(k =>
+      `<button class="filter${k === 'all' ? ' active' : ''}" data-f="${k}">${k === 'all' ? 'Todos' : CATS[k]}</button>`).join('');
+
+    function applyVisibility() {
+      document.querySelectorAll('.proj-client').forEach(cl => {
+        const more = cl.querySelector('.more');
+        const open = filter !== 'all' || cl.classList.contains('open');  // filtro ativo mostra tudo
+        let shown = 0, collapsed = 0;
+        cl.querySelectorAll('.proj-item').forEach(it => {
+          const match = filter === 'all' || it.dataset.cats.split(' ').includes(filter);
+          const hide = more && !open && !it.hasAttribute('data-featured');
+          it.hidden = !match || hide;
+          if (match && hide) collapsed++;
+          if (!it.hidden) shown++;
+        });
+        cl.hidden = shown === 0;
+        if (more) {
+          more.hidden = filter !== 'all';
+          more.textContent = cl.classList.contains('open') ? 'Ver menos' : `Ver todos os projetos ${cl.dataset.name} (+${collapsed})`;
+        }
+      });
+    }
+    applyVisibility();
+
+    filtersEl.addEventListener('click', e => {
+      const b = e.target.closest('.filter');
+      if (!b) return;
+      filter = b.dataset.f;
+      filtersEl.querySelectorAll('.filter').forEach(x => x.classList.toggle('active', x === b));
+      applyVisibility();
+    });
+
+    /* ── Carrossel: setas, contador, lightbox ── */
+    workList.addEventListener('click', e => {
+      const more = e.target.closest('.more');
+      if (more) {
+        const cl = more.closest('.proj-client');
+        const closing = cl.classList.toggle('open') === false;
+        applyVisibility();
+        if (closing) cl.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      const btn = e.target.closest('.proj-nav-btn');
+      if (btn) {
+        const t = btn.parentNode.querySelector('.track');
+        t.scrollBy({ left: (btn.classList.contains('next') ? 1 : -1) * t.clientWidth, behavior: 'smooth' });
+        return;
+      }
+      const img = e.target.closest('.track img');
+      if (img) {
+        const it = img.closest('.proj-item');
+        const p = WORK.find(c => c.name === it.closest('.proj-client').dataset.name).projects[it.dataset.p];
+        openLightbox(p.slides.map(s => p.dir + '/' + s), +img.dataset.i);
+      }
+    });
+
+    workList.addEventListener('scroll', e => {
+      const t = e.target;
+      if (!t.classList || !t.classList.contains('track')) return;
+      const n = t.children.length, i = Math.round(t.scrollLeft / t.clientWidth), w = t.parentNode;
+      w.querySelector('.prev').classList.toggle('hidden', i === 0);
+      w.querySelector('.next').classList.toggle('hidden', i === n - 1);
+      w.querySelector('.slide-count').textContent = `${i + 1} / ${n}`;
+      t.querySelectorAll('video').forEach(v => { if (v !== t.children[i]) v.pause(); });
+    }, true);
+
     /* Scroll reveal */
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(e => {
@@ -941,62 +964,27 @@
 
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-    const coverState = {};
-
-    function coverStep(projId, dir) {
-      const wrap   = document.getElementById('cover-' + projId);
-      const images = JSON.parse(wrap.dataset.gallery);
-      if (coverState[projId] === undefined) coverState[projId] = 0;
-      const newIdx = Math.max(0, Math.min(images.length - 1, coverState[projId] + dir));
-      if (newIdx === coverState[projId]) return;
-
-      const outImg = document.getElementById('cover-img-' + projId);
-      const outClass = dir > 0 ? 'slide-out-left' : 'slide-out-right';
-      const inClass  = dir > 0 ? 'slide-in-left'  : 'slide-in-right';
-
-      const inImg = document.createElement('img');
-      inImg.src = images[newIdx];
-      inImg.id  = 'cover-img-' + projId;
-      inImg.classList.add(inClass);
-      wrap.appendChild(inImg);
-
-      outImg.id = '';
-      outImg.classList.add(outClass);
-
-      setTimeout(() => { outImg.remove(); inImg.classList.remove(inClass); }, 420);
-
-      coverState[projId] = newIdx;
-      document.getElementById('cover-prev-' + projId).classList.toggle('hidden', newIdx === 0);
-      document.getElementById('cover-next-' + projId).classList.toggle('hidden', newIdx === images.length - 1);
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      for (let id = 0; id <= 8; id++) {
-        const wrap = document.getElementById('cover-' + id);
-        if (!wrap) continue;
-        const images = JSON.parse(wrap.dataset.gallery);
-        coverState[id] = 0;
-        if (images.length <= 1) document.getElementById('cover-next-' + id).classList.add('hidden');
-      }
-    });
-
     const nav = document.getElementById('nav');
     window.addEventListener('scroll', () => {
       nav.classList.toggle('scrolled', window.scrollY > 40);
     }, { passive: true });
 
+    /* ── Lightbox ── */
     let lbImages = [];
     let lbIndex  = 0;
+    const lbImg = document.getElementById('lbImg');
+    const lbVid = document.getElementById('lbVid');
 
-    function openLightbox(el) {
-      lbImages = JSON.parse(el.dataset.gallery);
-      lbIndex  = 0;
+    function openLightbox(srcs, i) {
+      lbImages = srcs;
+      lbIndex  = i;
       lbRender();
       document.getElementById('lbOverlay').classList.add('active');
       document.body.style.overflow = 'hidden';
     }
 
     function closeLightbox() {
+      lbVid.pause();
       document.getElementById('lbOverlay').classList.remove('active');
       document.body.style.overflow = '';
     }
@@ -1007,18 +995,17 @@
     }
 
     function lbRender() {
-      const img  = document.getElementById('lbImg');
-      const dots = document.getElementById('lbDots');
-      const prev = document.getElementById('lbPrev');
-      const next = document.getElementById('lbNext');
+      const src = lbImages[lbIndex];
+      const isVid = src.endsWith('.mp4');
+      lbVid.pause();
+      lbImg.hidden = isVid;
+      lbVid.hidden = !isVid;
+      if (isVid) { lbVid.src = src; lbVid.poster = src.replace('.mp4', '.webp'); lbVid.play(); }
+      else { lbImg.src = src; lbImg.alt = 'Slide ' + (lbIndex + 1); }
 
-      img.src = lbImages[lbIndex];
-      img.alt = 'Slide ' + (lbIndex + 1);
-
-      prev.disabled = lbIndex === 0;
-      next.disabled = lbIndex === lbImages.length - 1;
-
-      dots.innerHTML = lbImages.map((_, i) =>
+      document.getElementById('lbPrev').disabled = lbIndex === 0;
+      document.getElementById('lbNext').disabled = lbIndex === lbImages.length - 1;
+      document.getElementById('lbDots').innerHTML = lbImages.map((_, i) =>
         '<div class="lb-dot' + (i === lbIndex ? ' active' : '') + '"></div>'
       ).join('');
     }
@@ -1032,20 +1019,9 @@
     });
 
     document.getElementById('lbOverlay').addEventListener('click', e => {
-      if (e.target === document.getElementById('lbOverlay')) closeLightbox();
+      if (e.target.matches('.lb-overlay, .lb-inner')) closeLightbox();
     });
   </script>
-
-  <!-- LIGHTBOX -->
-  <div class="lb-overlay" id="lbOverlay" role="dialog" aria-modal="true" aria-label="Visualizador de imagens">
-    <div class="lb-inner">
-      <button class="lb-close" onclick="closeLightbox()" aria-label="Fechar">Fechar ×</button>
-      <button class="lb-arrow prev" id="lbPrev" onclick="lbStep(-1)" aria-label="Anterior">&#8592;</button>
-      <img class="lb-img" id="lbImg" src="" alt="" />
-      <button class="lb-arrow next" id="lbNext" onclick="lbStep(1)" aria-label="Próximo">&#8594;</button>
-      <div class="lb-dots" id="lbDots"></div>
-    </div>
-  </div>
 
 </body>
 </html>
