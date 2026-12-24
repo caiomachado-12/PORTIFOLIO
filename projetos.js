@@ -1,9 +1,9 @@
 /* Projetos do portfólio.
    Cada cliente tem uma lista de projetos; cada projeto aponta para uma pasta em assets/
    com os slides em ordem (01.webp, 02.mp4...). Vídeo usa a imagem de mesmo número como capa.
-   ratio: proporção de todos os cards do cliente   ·   cats: social | video | email | ads | 3d   ·   featured: aparece antes do "Ver todos" */
+   handle: @ no mockup   ·   ratio: proporção dos cards do cliente (o projeto pode ter a sua: encaixa no card sem cortar)   ·   cats: social | video | email | ads | 3d   ·   featured: aparece antes do "Ver todos" */
 const WORK = [
-  {"name": "Looke", "ratio": "4/5", "tag": "Social Media · Streaming", "period": "2025 — atualmente", "cols": 4, projects: [
+  {"name": "Looke", "handle": "looke", "ratio": "4/5", "tag": "Social Media · Streaming", "period": "2025 — atualmente", projects: [
     {"title": "Cópia de Segurança", "dir": "assets/looke/copia-de-seguranca", "slides": ["01.webp", "02.webp", "03.webp", "04.webp", "05.webp", "06.webp"], "cats": ["social"], "featured": true},
     {"title": "Clair de Lune", "dir": "assets/looke/clair-de-lune", "slides": ["01.webp", "02.webp", "03.webp", "04.webp", "05.mp4", "06.mp4", "07.mp4"], "cats": ["video"], "featured": true},
     {"title": "Cinema Brasileiro", "dir": "assets/looke/cinema-brasileiro", "slides": ["01.webp", "02.webp", "03.webp", "04.webp", "05.webp", "06.webp"], "cats": ["social"], "featured": true},
@@ -26,18 +26,28 @@ const WORK = [
     {"title": "Revista Looke 6 — Chad Michael Murray", "dir": "assets/looke/revista-looke-6-chad-michael-murray", "slides": ["01.webp", "02.webp", "03.webp", "04.webp", "05.webp", "06.webp", "07.webp", "08.webp"], "cats": ["social"], "featured": false},
     {"title": "Tacada de Mestre", "dir": "assets/looke/tacada-de-mestre", "slides": ["01.webp", "02.webp", "03.webp", "04.webp", "05.webp", "06.webp", "07.webp"], "cats": ["social"], "featured": false}
   ]},
-  {"name": "Cazé TV", "ratio": "4/5", "tag": "Social Media · Esporte", "period": "2025 — Freelancer", "narrow": true, projects: [
+  {"name": "Cazé TV", "handle": "cazetv", "ratio": "4/5", "tag": "Social Media · Esporte", "period": "2025 — Freelancer", projects: [
     {"title": "Flamengo x Vasco", "dir": "assets/cazetv/flamengo-x-vasco", "slides": ["01.webp"], "cats": ["social"]},
     {"title": "Fiorentina Campeã", "dir": "assets/cazetv/fiorentina-campea", "slides": ["01.webp"], "cats": ["social"]}
   ]},
-  {"name": "Cicatricure", "ratio": "1/1", "tag": "Social Media · Skincare", "period": "2024 — 2025", projects: [
+  {"name": "Cicatricure", "handle": "cicatricure", "ratio": "1/1", "tag": "Social Media · Skincare", "period": "2024 — 2025", projects: [
+    {"title": "Protetor Solar", "dir": "assets/cicatricure/protetor-solar", "ratio": "4/5", "slides": ["01.webp", "02.webp", "03.webp", "04.webp", "05.webp"], "cats": ["social"]},
+    {"title": "Menos sinais, mais você", "dir": "assets/cicatricure/menos-sinais", "ratio": "4/5", "slides": ["01.webp"], "cats": ["social"]},
+    {"title": "Sérum Vitamina C", "dir": "assets/cicatricure/serum-vit-c", "slides": ["01.webp"], "cats": ["social"]},
+    {"title": "Bio-Regenext", "dir": "assets/cicatricure/bio-regenext", "slides": ["01.webp", "02.webp", "03.webp"], "cats": ["social"]},
+    {"title": "Seguidores", "dir": "assets/cicatricure/seguidores", "slides": ["01.webp"], "cats": ["social"]},
     {"title": "Carrossel 1", "dir": "assets/cicatricure/carrossel-1", "slides": ["01.webp", "02.webp", "03.webp", "04.webp"], "cats": ["social"]},
     {"title": "Carrossel 2", "dir": "assets/cicatricure/carrossel-2", "slides": ["01.webp", "02.webp", "03.webp", "04.webp"], "cats": ["social"]},
     {"title": "Carrossel 3", "dir": "assets/cicatricure/carrossel-3", "slides": ["01.webp", "02.webp", "03.webp", "04.webp"], "cats": ["social"]}
   ]},
-  {"name": "Tío Nacho", "ratio": "1/1", "tag": "Social Media · Haircare", "period": "2022 — 2023", projects: [
-    {"title": "Carrossel", "dir": "assets/tionacho/carrossel", "slides": ["01.webp", "02.webp", "03.webp"], "cats": ["social"]},
-    {"title": "Anti-idade", "dir": "assets/tionacho/anti-idade", "slides": ["01.webp"], "cats": ["social"]},
-    {"title": "Clareador", "dir": "assets/tionacho/clareador", "slides": ["01.webp"], "cats": ["social"]}
+  {"name": "Tío Nacho", "handle": "tionacho", "ratio": "4/5", "tag": "Social Media · Haircare", "period": "2022 — 2023", projects: [
+    {"title": "Quem usa, ama", "dir": "assets/tionacho/quem-usa-ama", "slides": ["01.webp", "02.webp", "03.webp"], "cats": ["social"]},
+    {"title": "Engrossador", "dir": "assets/tionacho/engrossador", "slides": ["01.webp"], "cats": ["social"]},
+    {"title": "Ginseng", "dir": "assets/tionacho/ginseng", "slides": ["01.webp"], "cats": ["social"]},
+    {"title": "Os favoritos de vocês", "dir": "assets/tionacho/favoritos", "slides": ["01.webp"], "cats": ["social"]},
+    {"title": "Queda", "dir": "assets/tionacho/queda", "slides": ["01.webp"], "cats": ["social"]},
+    {"title": "Carrossel", "dir": "assets/tionacho/carrossel", "ratio": "1/1", "slides": ["01.webp", "02.webp", "03.webp"], "cats": ["social"]},
+    {"title": "Anti-idade", "dir": "assets/tionacho/anti-idade", "ratio": "1/1", "slides": ["01.webp"], "cats": ["social"]},
+    {"title": "Clareador", "dir": "assets/tionacho/clareador", "ratio": "1/1", "slides": ["01.webp"], "cats": ["social"]}
   ]}
 ];

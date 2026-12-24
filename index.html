@@ -245,7 +245,7 @@
 
     .proj-carousels {
       display: grid;
-      grid-template-columns: repeat(var(--cols, 3), 1fr);
+      grid-template-columns: repeat(4, 1fr);
       align-items: start;
       gap: 1.5rem;
     }
@@ -256,75 +256,6 @@
       gap: 0;
       position: relative;
     }
-
-    .proj-img-wrap {
-      overflow: hidden;
-      background: #DDD9D3;
-      position: relative;
-      border-radius: 15px;
-    }
-    /* Carrossel: rolagem nativa com snap (arrasta no celular, setas no desktop) */
-    .track {
-      display: flex;
-      height: 100%;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scrollbar-width: none;
-    }
-    .track::-webkit-scrollbar { display: none; }
-    .track > * {
-      flex: 0 0 100%;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      scroll-snap-align: start;
-      background: #111;
-    }
-    .track img { cursor: zoom-in; }
-    .slide-count {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      z-index: 10;
-      font-size: 0.65rem;
-      letter-spacing: 0.08em;
-      color: #fff;
-      background: rgba(10,10,10,0.55);
-      border-radius: 999px;
-      padding: 0.25rem 0.65rem;
-      pointer-events: none;
-    }
-
-
-    .proj-info {
-      display: flex;
-      flex-direction: column;
-      gap: 0.3rem;
-      padding: 1rem 0 0;
-      border-top: 1px solid var(--border);
-      margin-top: 0.75rem;
-    }
-
-
-    .proj-title {
-      font-family: var(--serif);
-      font-size: 1.4rem;
-      font-weight: 300;
-      line-height: 1.15;
-      letter-spacing: -0.01em;
-    }
-    .proj-title em { font-style: italic; }
-
-    .proj-tag {
-      font-size: 0.65rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-top: 0.2rem;
-    }
-
-    .proj-meta { font-size: 0.7rem; color: var(--muted); margin-top: 0.15rem; }
 
     /* Cada cliente = um bloco empilhado */
     .proj-client {
@@ -367,11 +298,6 @@
 
 
 
-    .proj-carousels.narrow {
-      grid-template-columns: repeat(2, 1fr);
-      max-width: 66%;
-      margin: 0 auto;
-    }
     [hidden] { display: none !important; }
 
     /* Filtros por categoria */
@@ -525,8 +451,6 @@
       .nav-links { display: none; }
       .logo-word { font-size: clamp(3.5rem, 18vw, 6rem); }
       .proj-carousels { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
-      .proj-carousels.narrow { max-width: 100%; }
-      .slide-count { top: 8px; right: 8px; font-size: 0.6rem; padding: 0.15rem 0.5rem; }
       .more { font-size: 0.62rem; padding: 0.8rem 1.2rem; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -567,15 +491,6 @@
       transform: translateY(-4px);
     }
 
-    /* Botões de nav — aparecem no hover do card */
-    .proj-nav-btn {
-      opacity: 0;
-      transition: opacity 0.5s ease, background 0.3s, transform 0.3s;
-    }
-    .proj-item:hover .proj-nav-btn:not(.hidden) {
-      opacity: 1;
-    }
-
     @keyframes letterUp {
       to { opacity: 1; transform: translateY(0); }
     }
@@ -583,135 +498,72 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ── LIGHTBOX ── */
-    .lb-overlay {
+    /* ── CARDS DO FEED ── selo (carrossel/vídeo) medido em cqi: % da largura do card */
+    .proj-item { container-type: inline-size; cursor: pointer; }
+    .ig-media { position: relative; background: #111; overflow: hidden; border-radius: 4cqi; }
+    .ig-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ig-media.fit { background: #fff; }
+    .ig-media.fit img { object-fit: contain; }   /* post com proporção diferente da do cliente: encaixa sem cortar */
+    .ig-badge {
+      position: absolute; top: 3cqi; right: 3cqi;
+      width: 6.5cqi; height: 6.5cqi;
+      fill: none; stroke: #fff; stroke-width: 2;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6));
+    }
+
+    /* ── VISUALIZADOR: faixa horizontal com todos os slides, o atual no centro ── */
+    .mk-overlay {
+      --sw: min(calc(72vh * var(--r)), 78vw);   /* largura de um slide */
+      position: fixed; inset: 0; z-index: 999;
+      background: rgba(242,240,237,0.97);
       display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      background: rgba(10,10,10,0.95);
-      align-items: center;
-      justify-content: center;
+      grid-template: 1fr / 1fr;
+      place-items: center;
     }
-    .lb-overlay.active { display: flex; }
-
-    .lb-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
+    .mk-overlay.active { display: grid; }
+    .mk-strip {
+      width: 100vw;
       display: flex;
-      align-items: center;
-      justify-content: center;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding-inline: calc(50vw - var(--sw) / 2);
     }
-
-    .lb-img {
-      max-width: 90vw;
-      max-height: 88vh;
-      object-fit: contain;
+    .mk-strip::-webkit-scrollbar { display: none; }
+    .mk-strip > * {
+      flex: 0 0 var(--sw);
+      height: calc(var(--sw) / var(--r));
+      object-fit: cover;
       display: block;
-      user-select: none;
+      background: #111;
+      border-radius: 1rem;
+      scroll-snap-align: center;
+      opacity: 0.3;
+      transition: opacity 0.3s;
     }
-
-    .lb-close {
-      position: absolute;
-      top: 1.5rem;
-      right: 2rem;
-      font-family: var(--sans);
-      font-size: 0.75rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.5);
-      background: none;
-      border: none;
-      cursor: pointer;
-      transition: color 0.2s;
-      padding: 0.5rem;
+    .mk-strip > .on { opacity: 1; }
+    .mk-close {
+      position: absolute; top: 1.5rem; right: 2rem;
+      font: inherit; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--ink); background: none; border: none; cursor: pointer; padding: 0.5rem;
     }
-    .lb-close:hover { color: #fff; }
-
-    .lb-arrow {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: 1px solid rgba(255,255,255,0.15);
-      color: rgba(255,255,255,0.6);
-      width: 44px;
-      height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: border-color 0.2s, color 0.2s;
-      font-size: 1.1rem;
+    .mk-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+      font-size: 1.1rem; cursor: pointer; transition: border-color 0.2s;
     }
-    .lb-arrow:hover { border-color: rgba(255,255,255,0.5); color: #fff; }
-    .lb-arrow.prev { left: 2rem; }
-    .lb-arrow.next { right: 2rem; }
-    .lb-arrow:disabled { opacity: 0.2; cursor: default; }
-
-    .lb-counter {
-      position: absolute;
-      bottom: 1.5rem;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 0.7rem;
-      letter-spacing: 0.12em;
-      color: rgba(255,255,255,0.4);
+    .mk-arrow:hover { border-color: var(--ink); }
+    .mk-arrow.prev { left: 2rem; }
+    .mk-arrow.next { right: 2rem; }
+    .mk-arrow:disabled { opacity: 0.25; cursor: default; }
+    .mk-strip video { cursor: pointer; }
+    .mk-count { position: absolute; top: 1.5rem; left: 2rem; padding: 0.5rem 0; font-size: 0.75rem; letter-spacing: 0.12em; color: var(--muted); }
+    .mk-hint {
+      position: absolute; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+      font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
     }
-
-    .lb-dots {
-      position: absolute;
-      bottom: 1.5rem;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 6px;
-    }
-    .lb-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.25);
-      transition: background 0.2s;
-    }
-    .lb-dot.active { background: #fff; }
-
-
-    .proj-nav-btn {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: rgba(10,10,10,0.55);
-      border: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 10;
-      transition: background 0.2s, transform 0.2s;
-    }
-    .proj-nav-btn.next { right: 12px; }
-    .proj-nav-btn.prev { left: 12px; }
-    .proj-nav-btn:hover {
-      background: rgba(10,10,10,0.85);
-      transform: translateY(-50%) scale(1.08);
-    }
-    .proj-nav-btn svg {
-      width: 14px;
-      height: 14px;
-      stroke: #fff;
-      fill: none;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-    .proj-nav-btn.hidden { display: none; }
-
-
+    @media (max-width: 600px) { .mk-arrow { display: none; } .mk-hint { bottom: 1rem; } }
 
   </style>
 </head>
@@ -831,33 +683,30 @@
     <a href="#" class="footer-back">Topo ↑</a>
   </footer>
 
-  <!-- LIGHTBOX -->
-  <div class="lb-overlay" id="lbOverlay" role="dialog" aria-modal="true" aria-label="Visualizador de imagens">
-    <div class="lb-inner">
-      <button class="lb-close" onclick="closeLightbox()" aria-label="Fechar">Fechar ×</button>
-      <button class="lb-arrow prev" id="lbPrev" onclick="lbStep(-1)" aria-label="Anterior">&#8592;</button>
-      <img class="lb-img" id="lbImg" src="" alt="" />
-      <video class="lb-img" id="lbVid" controls playsinline hidden></video>
-      <button class="lb-arrow next" id="lbNext" onclick="lbStep(1)" aria-label="Próximo">&#8594;</button>
-      <div class="lb-dots" id="lbDots"></div>
-    </div>
+  <!-- VISUALIZADOR DE CARROSSEL -->
+  <div class="mk-overlay" id="mk" role="dialog" aria-modal="true" aria-label="Carrossel">
+    <div class="mk-strip" id="mkStrip"></div>
+    <p class="mk-count" id="mkCount"></p>
+    <p class="mk-hint" id="mkHint" hidden>Clique no vídeo para ligar o som</p>
+    <button class="mk-close" onclick="closeMockup()" aria-label="Fechar">Fechar ×</button>
+    <button class="mk-arrow prev" id="mkPrev" onclick="mkStep(-1)" aria-label="Anterior">&#8592;</button>
+    <button class="mk-arrow next" id="mkNext" onclick="mkStep(1)" aria-label="Próximo">&#8594;</button>
   </div>
 
   <!-- Projetos: para adicionar/editar, mexa só em projetos.js -->
   <script src="projetos.js"></script>
   <script>
-    /* ── Render dos projetos a partir de projetos.js ── */
     const CATS = { social: 'Social Media', video: 'Vídeo', email: 'E-mail Marketing', ads: 'Ads', '3d': 'Personagem 3D' };
-    const ARROW = d => `<svg viewBox="0 0 16 16"><path d="${d}"/></svg>`;
-    const workList = document.getElementById('work-list');
-
-    const slideHTML = (p, s, i) => {
-      const src = p.dir + '/' + s;
-      return s.endsWith('.mp4')
-        ? `<video src="${src}" poster="${src.replace('.mp4', '.webp')}" preload="none" controls playsinline></video>`
-        : `<img src="${src}" alt="${p.title} — ${i + 1}" loading="lazy" data-i="${i}" />`;
+    const svg = (d, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+    const IG = {
+      carousel: 'M8 3h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM3 7v12a2 2 0 0 0 2 2h12',
+      video: 'M7 4v16l13-8z',
     };
+    const src = (p, s) => p.dir + '/' + s;
+    const cover = (p, s) => src(p, s).replace('.mp4', '.webp');
 
+    /* ── Feed ── */
+    const workList = document.getElementById('work-list');
     workList.innerHTML = WORK.map(c => `
       <div class="proj-client reveal" data-name="${c.name}">
         <div class="proj-client-header">
@@ -867,17 +716,13 @@
             <p>${c.period}</p>
           </div>
         </div>
-        <div class="proj-carousels${c.narrow ? ' narrow' : ''}" style="--cols:${c.cols || 3}">
-          ${c.projects.map((p, pi) => `
-          <div class="proj-item" data-cats="${p.cats.join(' ')}" ${p.featured ? 'data-featured' : ''} data-p="${pi}">
-            <div class="proj-img-wrap" style="aspect-ratio:${c.ratio}">
-              <div class="track">${p.slides.map((s, i) => slideHTML(p, s, i)).join('')}</div>
-              ${p.slides.length > 1 ? `
-              <button class="proj-nav-btn prev hidden" aria-label="Slide anterior">${ARROW('M13 8H3M7 4L3 8l4 4')}</button>
-              <button class="proj-nav-btn next" aria-label="Próximo slide">${ARROW('M3 8h10M9 4l4 4-4 4')}</button>
-              <span class="slide-count">1 / ${p.slides.length}</span>` : ''}
-            </div>
-          </div>`).join('')}
+        <div class="proj-carousels">
+          ${c.projects.map((p, pi) => {
+            const badge = p.slides.some(s => s.endsWith('.mp4')) ? svg(IG.video, 'ig-badge') : p.slides.length > 1 ? svg(IG.carousel, 'ig-badge') : '';
+            return `<div class="proj-item" data-cats="${p.cats.join(' ')}" ${p.featured ? 'data-featured' : ''} data-p="${pi}" role="button" tabindex="0" aria-label="Abrir ${p.title}">
+              <div class="ig-media${p.ratio && p.ratio !== c.ratio ? ' fit' : ''}" style="aspect-ratio:${c.ratio}"><img src="${cover(p, p.slides[0])}" alt="${p.title}" loading="lazy" />${badge}</div>
+            </div>`;
+          }).join('')}
         </div>
         ${c.projects.some(p => p.featured) ? '<button class="more"></button>' : ''}
       </div>`).join('');
@@ -918,7 +763,10 @@
       applyVisibility();
     });
 
-    /* ── Carrossel: setas, contador, lightbox ── */
+    function openItem(it) {
+      const c = WORK.find(c => c.name === it.closest('.proj-client').dataset.name);
+      openMockup(c, c.projects[it.dataset.p]);
+    }
     workList.addEventListener('click', e => {
       const more = e.target.closest('.more');
       if (more) {
@@ -928,29 +776,81 @@
         if (closing) cl.scrollIntoView({ behavior: 'smooth' });
         return;
       }
-      const btn = e.target.closest('.proj-nav-btn');
-      if (btn) {
-        const t = btn.parentNode.querySelector('.track');
-        t.scrollBy({ left: (btn.classList.contains('next') ? 1 : -1) * t.clientWidth, behavior: 'smooth' });
-        return;
-      }
-      const img = e.target.closest('.track img');
-      if (img) {
-        const it = img.closest('.proj-item');
-        const p = WORK.find(c => c.name === it.closest('.proj-client').dataset.name).projects[it.dataset.p];
-        openLightbox(p.slides.map(s => p.dir + '/' + s), +img.dataset.i);
-      }
+      const it = e.target.closest('.proj-item');
+      if (it) openItem(it);
+    });
+    workList.addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.proj-item')) { e.preventDefault(); openItem(e.target); }
     });
 
-    workList.addEventListener('scroll', e => {
-      const t = e.target;
-      if (!t.classList || !t.classList.contains('track')) return;
-      const n = t.children.length, i = Math.round(t.scrollLeft / t.clientWidth), w = t.parentNode;
-      w.querySelector('.prev').classList.toggle('hidden', i === 0);
-      w.querySelector('.next').classList.toggle('hidden', i === n - 1);
-      w.querySelector('.slide-count').textContent = `${i + 1} / ${n}`;
-      t.querySelectorAll('video').forEach(v => { if (v !== t.children[i]) v.pause(); });
-    }, true);
+    /* ── Visualizador ── */
+    const mk = document.getElementById('mk');
+    const mkStrip = document.getElementById('mkStrip');
+    let mkIndex = 0;
+
+    function openMockup(c, p) {
+      mk.style.setProperty('--r', `calc(${p.ratio || c.ratio})`);
+      mkStrip.innerHTML = p.slides.map((s, i) => s.endsWith('.mp4')
+        ? `<video src="${src(p, s)}" poster="${cover(p, s)}" muted loop playsinline preload="metadata"></video>`
+        : `<img src="${src(p, s)}" alt="${p.title} — ${i + 1}" />`).join('');
+      mk.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      mkStrip.scrollLeft = 0;
+      mkIndex = -1;
+      mkGoal = 0;
+      mkUpdate();
+    }
+
+    function closeMockup() {
+      mkStrip.querySelectorAll('video').forEach(v => v.pause());
+      mk.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    const slideW = () => mkStrip.firstElementChild.offsetWidth;
+    let mkGoal = 0;   // destino das setas: cliques rápidos somam em vez de se anular
+    function mkStep(dir) {
+      mkGoal = Math.max(0, Math.min(mkStrip.children.length - 1, mkGoal + dir));
+      mkStrip.scrollTo({ left: mkGoal * slideW(), behavior: 'smooth' });
+    }
+    mkStrip.addEventListener('scrollend', () => { mkGoal = mkIndex; });
+
+    function mkUpdate() {
+      const n = mkStrip.children.length;
+      const i = Math.min(n - 1, Math.round(mkStrip.scrollLeft / slideW()));
+      if (i === mkIndex) return;
+      mkIndex = i;
+      document.getElementById('mkCount').textContent = n > 1 ? `${i + 1} / ${n}` : '';
+      document.getElementById('mkPrev').disabled = i === 0;
+      document.getElementById('mkNext').disabled = i === n - 1;
+      [...mkStrip.children].forEach((el, k) => {   // vídeo toca só quando está no centro
+        el.classList.toggle('on', k === i);
+        if (el.tagName === 'VIDEO') k === i ? el.play().catch(() => {}) : el.pause();
+      });
+      mkHintUpdate();
+    }
+    mkStrip.addEventListener('scroll', mkUpdate, { passive: true });
+
+    function mkHintUpdate() {
+      const el = mkStrip.children[mkIndex];
+      const hint = document.getElementById('mkHint');
+      hint.hidden = el.tagName !== 'VIDEO';
+      hint.textContent = el.muted ? 'Clique no vídeo para ligar o som' : 'Clique no vídeo para desligar o som';
+    }
+    mkStrip.addEventListener('click', e => {   // slide lateral: vai até ele · vídeo central: liga/desliga som
+      const k = [...mkStrip.children].indexOf(e.target);
+      if (k < 0) { closeMockup(); return; }   // espaço vazio ao lado dos slides fecha
+      if (k !== mkIndex) { mkStep(k - mkGoal); return; }
+      if (e.target.tagName === 'VIDEO') { e.target.muted = !e.target.muted; mkHintUpdate(); }
+    });
+
+    mk.addEventListener('click', e => { if (e.target === mk) closeMockup(); });   // clique fora da faixa fecha
+    document.addEventListener('keydown', e => {
+      if (!mk.classList.contains('active')) return;
+      if (e.key === 'Escape')     closeMockup();
+      if (e.key === 'ArrowLeft')  mkStep(-1);
+      if (e.key === 'ArrowRight') mkStep(1);
+    });
 
     /* Scroll reveal */
     const observer = new IntersectionObserver((entries) => {
@@ -968,59 +868,6 @@
     window.addEventListener('scroll', () => {
       nav.classList.toggle('scrolled', window.scrollY > 40);
     }, { passive: true });
-
-    /* ── Lightbox ── */
-    let lbImages = [];
-    let lbIndex  = 0;
-    const lbImg = document.getElementById('lbImg');
-    const lbVid = document.getElementById('lbVid');
-
-    function openLightbox(srcs, i) {
-      lbImages = srcs;
-      lbIndex  = i;
-      lbRender();
-      document.getElementById('lbOverlay').classList.add('active');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeLightbox() {
-      lbVid.pause();
-      document.getElementById('lbOverlay').classList.remove('active');
-      document.body.style.overflow = '';
-    }
-
-    function lbStep(dir) {
-      lbIndex = Math.max(0, Math.min(lbImages.length - 1, lbIndex + dir));
-      lbRender();
-    }
-
-    function lbRender() {
-      const src = lbImages[lbIndex];
-      const isVid = src.endsWith('.mp4');
-      lbVid.pause();
-      lbImg.hidden = isVid;
-      lbVid.hidden = !isVid;
-      if (isVid) { lbVid.src = src; lbVid.poster = src.replace('.mp4', '.webp'); lbVid.play(); }
-      else { lbImg.src = src; lbImg.alt = 'Slide ' + (lbIndex + 1); }
-
-      document.getElementById('lbPrev').disabled = lbIndex === 0;
-      document.getElementById('lbNext').disabled = lbIndex === lbImages.length - 1;
-      document.getElementById('lbDots').innerHTML = lbImages.map((_, i) =>
-        '<div class="lb-dot' + (i === lbIndex ? ' active' : '') + '"></div>'
-      ).join('');
-    }
-
-    document.addEventListener('keydown', e => {
-      const ov = document.getElementById('lbOverlay');
-      if (!ov.classList.contains('active')) return;
-      if (e.key === 'Escape')      closeLightbox();
-      if (e.key === 'ArrowLeft')   lbStep(-1);
-      if (e.key === 'ArrowRight')  lbStep(1);
-    });
-
-    document.getElementById('lbOverlay').addEventListener('click', e => {
-      if (e.target.matches('.lb-overlay, .lb-inner')) closeLightbox();
-    });
   </script>
 
 </body>
