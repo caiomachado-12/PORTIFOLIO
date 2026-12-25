@@ -357,6 +357,8 @@
       .proj-carousels { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
     }
     @media (max-width: 600px) {
+      .hero { min-height: 0; }  /* sem tela cheia: a foto já aparece abaixo do título */
+      .intro { padding-top: 2.5rem; }
       .work-title { padding: 2rem 2rem 1.5rem; }
       nav { padding-left: 1.25rem; padding-right: 1.25rem; gap: 0.75rem; }
       .nav-logo, .filters .filter { white-space: nowrap; }
@@ -549,6 +551,10 @@
         <div>
           <h3>Ferramentas</h3>
           <ul><li>Adobe Photoshop</li><li>Adobe Illustrator</li><li>Adobe After Effects</li><li>Figma</li></ul>
+        </div>
+        <div>
+          <h3>Organização</h3>
+          <ul><li>Trello</li><li>ClickUp</li><li>Microsoft Teams</li><li>Miro</li></ul>
         </div>
         <div>
           <h3>IA's</h3>
