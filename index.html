@@ -309,11 +309,46 @@
     .nav-right { display: flex; align-items: center; gap: 2.5rem; }
     .filters { display: flex; gap: 0.5rem; }
     .filters .filter { font-size: 0.65rem; padding: 0.45rem 1rem; text-decoration: none; }
+    /* brilho que passa pelos botões do menu (menos o Home), um depois do outro, a cada 4s;
+       só começa quando a descrição termina de ser digitada (body.shine) */
+    .filters .filter { position: relative; overflow: hidden; border-color: rgba(237,232,221,0.32); }
+    /* fora de uso: vidro fosco, no mesmo estilo da moldura da foto */
+    .filters .filter:not(.active) {
+      background: rgba(255,255,255,0.09);
+      -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+      border-color: rgba(255,255,255,0.2);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 4px 14px rgba(0,0,0,0.18);
+    }
+    .filters .filter:not([href="#"])::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%);
+      transform: translateX(-120%);
+    }
+    body.shine:not(.nav-used) .filters .filter:not([href="#"])::after { animation: shine 4s ease-in-out 0.3s infinite; }
+    body.shine .filters .filter:nth-child(3)::after { animation-delay: 0.45s; }
+    body.shine .filters .filter:nth-child(4)::after { animation-delay: 0.6s; }
+    /* mouse por cima: o botão sobe 1px e ganha um brilho creme; ao clicar, afunda um pouco */
+    .filters .filter { transition: background 0.25s, color 0.25s, border-color 0.25s, box-shadow 0.25s, transform 0.15s; }
+    @media (hover: hover) {
+      .filters .filter:not(.active):hover {
+        background: rgba(241,233,216,0.16); border-color: var(--ink);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 0 18px rgba(241,233,216,0.22); transform: translateY(-1px);
+      }
+    }
+    .filters .filter:active { transform: scale(0.94); }
+    @keyframes shine { 0% { transform: translateX(-120%); } 25%, 100% { transform: translateX(120%); } }
+    @media (prefers-reduced-motion: reduce) { .filters .filter::after { animation: none; } }
 
     /* Duas telas na mesma página: início (topo e sobre) e trabalhos (só pelo menu) */
     body:not(.view-work) .work-section { display: none; }
-    body.view-work .hero, body.view-work .intro { display: none; }
-    .work-section { padding-top: 6rem; min-height: 100vh; }
+    body:not(.view-ia) .ia-section { display: none; }
+    :is(.view-work, .view-ia) :is(.hero, .intro) { display: none; }
+    .work-section, .ia-section { padding-top: 6rem; min-height: 100vh; }
+    .ia-case { padding: 3rem 4rem 5rem; border-top: 1px solid var(--border); }
+    .ia-text { font-size: clamp(1.05rem, 1.4vw, 1.25rem); max-width: 38em; margin-bottom: 2.5rem; }
+    .ia-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 3rem; }
+    .ia-compare img { width: 100%; height: auto; display: block; border-radius: 14px; border: 1px solid var(--border); }
+    .ia-compare figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.75rem; }
     #sobre { scroll-margin-top: 2rem; }
     .work-title {
       font-family: var(--display);
@@ -350,7 +385,7 @@
     @media (max-width: 900px) {
       nav, .hero, .intro { padding-left: 2rem; padding-right: 2rem; }
       .intro { grid-template-columns: 1fr; gap: 3rem; }
-      .proj-client { padding: 2.5rem 2rem; }
+      .proj-client, .ia-case { padding: 2.5rem 2rem; }
       .proj-client-header { flex-direction: column; gap: 0.5rem; align-items: flex-start; }
       .proj-client-meta { text-align: left; }
       .proj-client-name { font-size: clamp(2rem, 8vw, 3rem); }
@@ -360,7 +395,9 @@
       .hero { min-height: 0; }  /* sem tela cheia: a foto já aparece abaixo do título */
       .intro { padding-top: 2.5rem; }
       .work-title { padding: 2rem 2rem 1.5rem; }
-      nav { padding-left: 1.25rem; padding-right: 1.25rem; gap: 0.75rem; }
+      .ia-compare { grid-template-columns: 1fr; }
+      .ia-long { display: none; }  /* no celular o botão mostra só "IA" */
+      nav { padding: 1rem 1.25rem; flex-wrap: wrap; gap: 0.6rem 0.75rem; }
       .nav-logo, .filters .filter { white-space: nowrap; }
       .filters { gap: 0.35rem; }
       .filters .filter { font-size: 0.55rem; padding: 0.4rem 0.6rem; letter-spacing: 0.06em; }
@@ -570,6 +607,37 @@
     <div id="work-list"></div>
   </section>
 
+  <!-- HABILIDADES COM IA: cada case é um <article class="ia-case"> -->
+  <section class="ia-section" id="habilidades-ia">
+    <h2 class="work-title">Habilidades com IA</h2>
+    <article class="ia-case">
+      <div class="proj-client-header">
+        <h3 class="proj-client-name">Este portfólio</h3>
+        <p class="proj-client-tag">Site · Direção e coordenação · Claude</p>
+      </div>
+      <p class="ia-text">Coordenei toda a construção deste site com o Claude. Eu defini o visual, o conteúdo e a navegação; a IA escreveu o código e eu revisei cada versão até chegar no resultado que queria.</p>
+      <div class="ia-compare">
+        <figure>
+          <img src="assets/ia/portfolio/antes.webp" width="1440" height="900" alt="Capa antiga do portfólio: fundo claro e letras serifadas" loading="lazy" />
+          <figcaption>Antes, em junho de 2026</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/ia/portfolio/agora.webp" width="1440" height="900" alt="Capa atual do portfólio: fundo escuro em degradê e selo 2027" loading="lazy" />
+          <figcaption>Agora, em dezembro de 2026</figcaption>
+        </figure>
+      </div>
+      <div class="tools">
+        <div>
+          <h3>O que eu dirigi</h3>
+          <ul><li>Direção de arte e tipografia</li><li>Seleção dos trabalhos</li><li>Textos e navegação</li><li>Revisão e aprovação</li></ul>
+        </div>
+        <div>
+          <h3>O que a IA executou</h3>
+          <ul><li>Código do site</li><li>Filtros por categoria</li><li>Visualizador de carrossel e vídeo</li><li>Compressão das imagens e vídeos</li></ul>
+        </div>
+      </div>
+    </article>
+  </section>
 
   <!-- VISUALIZADOR DE CARROSSEL -->
   <div class="mk-overlay" id="mk" role="dialog" aria-modal="true" aria-label="Carrossel">
@@ -619,7 +687,7 @@
     let filter = 'all';
     const used = [...new Set(WORK.flatMap(c => c.projects.flatMap(p => p.cats)))];
     const filtersEl = document.getElementById('filters');
-    filtersEl.innerHTML = `<a class="filter" href="#">Home</a>` + used.map(k => `<a class="filter" href="#${k}">${CATS[k]}</a>`).join('');
+    filtersEl.innerHTML = `<a class="filter" href="#">Home</a>` + used.map(k => `<a class="filter" href="#${k}">${CATS[k]}</a>`).join('') + `<a class="filter" href="#ia"><span class="ia-long">Habilidades com </span>IA</a>`;
 
     function applyVisibility() {
       document.querySelectorAll('.proj-client').forEach(cl => {
@@ -643,11 +711,13 @@
     }
     applyVisibility();
 
-    /* Rotas pelo endereço: #trabalhos, #social, #video abrem a tela de trabalhos; o resto volta ao início */
+    /* Rotas pelo endereço: #trabalhos, #social, #video abrem a tela de trabalhos; #ia abre as habilidades com IA; o resto volta ao início */
     function route() {
       const h = decodeURIComponent(location.hash.slice(1));
       const f = h === 'trabalhos' ? 'all' : used.includes(h) ? h : null;
+      const ia = h === 'ia';
       document.body.classList.toggle('view-work', !!f);
+      document.body.classList.toggle('view-ia', ia);
       if (f) {
         filter = f;
         filtersEl.querySelectorAll('.filter').forEach(x => x.classList.toggle('active', x.getAttribute('href') === '#' + f));
@@ -655,12 +725,21 @@
         applyVisibility();
         window.scrollTo({ top: 0, behavior: 'instant' });
       } else {
-        filtersEl.querySelectorAll('.filter').forEach(x => x.classList.toggle('active', x.getAttribute('href') === '#'));
+        filtersEl.querySelectorAll('.filter').forEach(x => x.classList.toggle('active', x.getAttribute('href') === (ia ? '#ia' : '#')));
         const target = h && document.getElementById(h);
         target ? target.scrollIntoView({ behavior: 'instant' }) : window.scrollTo({ top: 0, behavior: 'instant' });
       }
     }
     window.addEventListener('hashchange', route);
+    /* depois do primeiro clique no menu o brilho para: a pessoa já entendeu os botões */
+    filtersEl.addEventListener('click', () => document.body.classList.add('nav-used'));
+
+    /* parado na capa por 6s (sem rolar, tocar ou teclar): desce sozinho até o "Sobre" */
+    const idle = setTimeout(() => {
+      if (!location.hash && scrollY < 40) document.getElementById('sobre').scrollIntoView({ behavior: 'smooth' });
+    }, 6000);
+    ['wheel', 'touchstart', 'keydown', 'mousedown', 'hashchange'].forEach(ev =>
+      addEventListener(ev, () => clearTimeout(idle), { once: true, passive: true }));
     route();
 
     function openItem(it) {
@@ -776,7 +855,7 @@
       const tick = () => {
         typed.textContent = fullText.slice(0, ++i);
         if (i < fullText.length) setTimeout(tick, fullText[i - 1] === '.' ? 380 : 28 + Math.random() * 40);
-        else typed.classList.add('done');
+        else { typed.classList.add('done'); document.body.classList.add('shine'); }
       };
       setTimeout(tick, 600);
     }, { threshold: 0.4 }).observe(desc);
